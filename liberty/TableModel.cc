@@ -1493,6 +1493,10 @@ findValueIndex(float value,
                const FloatSeq *values)
 {
   size_t size = values->size();
+  // NaN comparisons are always false, which causes the bisection to
+  // return -1 (wrapping to SIZE_MAX), leading to out-of-bounds access.
+  if (std::isnan(value) || std::isinf(value))
+    return 0;
   if (size <= 1 || value <= (*values)[0])
     return 0;
   else if (value >= (*values)[size - 1])
